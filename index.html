@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividad de Investigación – Reproducción Humana</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Lora:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --orange: #db6015;
+    --yellow: #f7be00;
+    --dark-blue: #244b5a;
+    --brick: #993921;
+    --light-bg: #fdf6ee;
+    --card-bg: #ffffff;
+    --text: #1a2a32;
+    --muted: #5a7a89;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--light-bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--dark-blue);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -60px;
+    width: 260px; height: 260px;
+    background: var(--orange);
+    border-radius: 50%;
+    opacity: .18;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -50px; left: 40px;
+    width: 180px; height: 180px;
+    background: var(--yellow);
+    border-radius: 50%;
+    opacity: .13;
+  }
+  .header-inner {
+    position: relative;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 36px 28px 28px;
+  }
+  .school-tag {
+    display: inline-block;
+    background: var(--orange);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 900;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+  }
+  header h1 span { color: var(--yellow); }
+  .header-meta {
+    margin-top: 12px;
+    font-size: .82rem;
+    color: rgba(255,255,255,.7);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-meta b { color: var(--yellow); }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    background: var(--brick);
+    color: #fff;
+    text-align: center;
+    padding: 14px 24px;
+    font-size: .92rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pulse-icon {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--brick);
+    border-radius: 50%;
+    width: 26px; height: 26px;
+    line-height: 26px;
+    font-size: 1rem;
+    animation: pulse 1.4s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+
+  /* ── MAIN ── */
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* ── INSTRUCTION CARDS ── */
+  .instructions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .instr-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px 18px;
+    border-top: 4px solid var(--orange);
+    box-shadow: 0 2px 12px rgba(36,75,90,.08);
+  }
+  .instr-card.yellow { border-top-color: var(--yellow); }
+  .instr-card.brick  { border-top-color: var(--brick); }
+  .instr-card h3 {
+    font-size: .7rem; font-weight: 900; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+  .instr-card p { font-size: .88rem; line-height: 1.55; }
+  .instr-card .emoji { font-size: 1.6rem; margin-bottom: 8px; display: block; }
+
+  /* ── STUDENT INFO ── */
+  .student-section {
+    background: var(--dark-blue);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+    color: #fff;
+  }
+  .student-section h2 {
+    font-size: .75rem; font-weight: 900; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--yellow); margin-bottom: 14px;
+  }
+  .info-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+  }
+  @media(max-width:520px){ .info-row { grid-template-columns:1fr; } }
+  .info-row label {
+    display: block; font-size: .78rem; font-weight: 700;
+    color: rgba(255,255,255,.65); margin-bottom: 5px; letter-spacing: .05em;
+  }
+  .info-row input {
+    width: 100%;
+    background: rgba(255,255,255,.1);
+    border: 1.5px solid rgba(255,255,255,.2);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: .9rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .info-row input:focus { border-color: var(--yellow); }
+  .info-row input::placeholder { color: rgba(255,255,255,.35); }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; margin-top: 10px;
+  }
+  .section-num {
+    background: var(--orange); color: #fff; font-weight: 900; font-size: 1rem;
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .section-num.s2 { background: var(--dark-blue); }
+  .section-num.s3 { background: var(--brick); }
+  .section-label h2 { font-family: 'Lora', serif; font-size: 1.2rem; color: var(--dark-blue); }
+  .section-label h2 em { font-style: italic; color: var(--orange); }
+
+  /* ── RESEARCH CARDS ── */
+  .research-card {
+    background: var(--card-bg); border-radius: 16px; padding: 24px;
+    margin-bottom: 28px; box-shadow: 0 2px 16px rgba(36,75,90,.07);
+    border-left: 5px solid var(--orange);
+  }
+  .research-card.blue  { border-left-color: var(--dark-blue); }
+  .research-card.brick { border-left-color: var(--brick); }
+
+  .guiding-questions {
+    background: var(--light-bg); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 16px;
+  }
+  .guiding-questions p {
+    font-size: .82rem; color: var(--muted); font-weight: 600;
+    margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .guiding-questions ul { list-style: none; padding: 0; }
+  .guiding-questions ul li::before { content: '→ '; color: var(--orange); font-weight: 700; }
+  .guiding-questions ul li { font-size: .87rem; line-height: 1.6; }
+
+  textarea {
+    width: 100%; min-height: 170px;
+    border: 2px solid #d8e4e9; border-radius: 10px; padding: 14px;
+    font-family: 'Nunito', sans-serif; font-size: .92rem; line-height: 1.65;
+    color: var(--text); resize: vertical; outline: none;
+    transition: border-color .25s; background: #fff;
+  }
+  textarea:focus { border-color: var(--orange); }
+  textarea::placeholder { color: #aac0cc; font-style: italic; }
+  .char-counter { text-align: right; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── DOWNLOAD ZONE ── */
+  .download-zone {
+    background: linear-gradient(135deg, var(--dark-blue) 0%, #1a3a47 100%);
+    border-radius: 20px; padding: 36px 28px; text-align: center;
+    color: #fff; margin-top: 40px; position: relative; overflow: hidden;
+  }
+  .download-zone::before {
+    content:''; position:absolute; top:-30px; right:-30px;
+    width:160px; height:160px; background:var(--yellow);
+    border-radius:50%; opacity:.12;
+  }
+  .dz-icon { font-size: 2.8rem; margin-bottom: 12px; animation: bounce 1.8s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .download-zone h2 { font-family:'Lora',serif; font-size:1.4rem; margin-bottom:10px; }
+  .download-zone > p {
+    font-size:.88rem; color:rgba(255,255,255,.75);
+    max-width:460px; margin:0 auto 24px; line-height:1.6;
+  }
+  .warning-box {
+    background:rgba(247,190,0,.15); border:2px solid var(--yellow);
+    border-radius:10px; padding:12px 18px; margin:0 auto 28px;
+    max-width:500px; font-size:.85rem; color:var(--yellow); font-weight:700;
+  }
+  .btn-group { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn-download {
+    border:none; border-radius:50px; padding:15px 36px;
+    font-family:'Nunito',sans-serif; font-size:.95rem; font-weight:900;
+    cursor:pointer; letter-spacing:.04em;
+    transition:transform .15s, filter .2s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-pdf { background: var(--brick); color:#fff; }
+  .btn-png { background: var(--yellow); color: var(--dark-blue); }
+  .btn-download:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .btn-download:active{ transform:translateY(0); }
+  .btn-download:disabled { opacity:.6; cursor:not-allowed; transform:none; filter:none; }
+
+  /* ── LOADING ── */
+  #loading-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(36,75,90,.85); z-index:9998;
+    align-items:center; justify-content:center;
+    flex-direction:column; gap:18px;
+    color:#fff; font-size:1rem; font-weight:700;
+  }
+  #loading-overlay.active { display:flex; }
+  .spinner {
+    width:52px; height:52px;
+    border:5px solid rgba(255,255,255,.2);
+    border-top-color:var(--yellow);
+    border-radius:50%; animation:spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ── NO-COPY MSG ── */
+  #no-copy-msg {
+    display:none; position:fixed; top:22px; left:50%;
+    transform:translateX(-50%);
+    background:var(--brick); color:#fff;
+    padding:10px 22px; border-radius:30px;
+    font-weight:700; font-size:.88rem;
+    z-index:9999; box-shadow:0 4px 20px rgba(0,0,0,.25);
+    pointer-events:none; white-space:nowrap;
+  }
+
+  /* ── CAPTURE AREA (off-screen render) ── */
+  #capture-area {
+    position: fixed;
+    left: -9999px; top: 0;
+    width: 900px;
+    background: #fff;
+    font-family: Arial, sans-serif;
+    color: #1a2a32;
+    display: none;
+  }
+  .cap-header {
+    background: #244b5a;
+    color: #fff;
+    padding: 30px 36px;
+  }
+  .cap-tag {
+    display: inline-block;
+    background: #db6015;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .cap-header h1 { font-size: 24px; line-height: 1.25; }
+  .cap-header h1 span { color: #f7be00; }
+  .cap-body { padding: 30px 36px; }
+  .cap-info-bar {
+    display: flex;
+    gap: 30px;
+    background: #f0f6f9;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 28px;
+    font-size: 14px;
+  }
+  .cap-tema { margin-bottom: 24px; }
+  .cap-tema-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cap-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .cap-tema-title h2 { font-size: 17px; font-style: italic; color: #244b5a; }
+  .cap-answer {
+    background: #f9fafb;
+    border: 1.5px solid #d8e4e9;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 80px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .cap-footer {
+    background: #244b5a;
+    color: rgba(255,255,255,.6);
+    text-align: center;
+    padding: 16px;
+    font-size: 12px;
+  }
+  .cap-footer span { color: #f7be00; }
+</style>
+</head>
+<body>
+
+<div id="no-copy-msg">⚠️ No se permite copiar y pegar. Escribe con tus propias palabras.</div>
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <span id="loading-text">Generando tu archivo…</span>
+</div>
+
+<!-- HIDDEN CAPTURE AREA -->
+<div id="capture-area">
+  <div class="cap-header">
+    <div class="cap-tag">Escolaris · Ciencias Naturales</div>
+    <h1>Actividad de Investigación –<br><span>Reproducción Humana</span></h1>
+  </div>
+  <div class="cap-body">
+    <div class="cap-info-bar">
+      <span><strong>Estudiante:</strong> <span id="cap-name"></span></span>
+      <span><strong>Fecha:</strong> <span id="cap-date"></span></span>
+    </div>
+    <div class="cap-tema">
+      <div class="cap-tema-title">
+        <div class="cap-num" style="background:#db6015">1</div>
+        <h2>Espermatogénesis</h2>
+      </div>
+      <div class="cap-answer" id="cap-t1"></div>
+    </div>
+    <div class="cap-tema">
+      <div class="cap-tema-title">
+        <div class="cap-num" style="background:#244b5a">2</div>
+        <h2>Ovogénesis</h2>
+      </div>
+      <div class="cap-answer" id="cap-t2"></div>
+    </div>
+    <div class="cap-tema">
+      <div class="cap-tema-title">
+        <div class="cap-num" style="background:#993921">3</div>
+        <h2>El Embarazo</h2>
+      </div>
+      <div class="cap-answer" id="cap-t3"></div>
+    </div>
+  </div>
+  <div class="cap-footer">&copy; <span>Escolaris</span> · Ciencias Naturales · Actividad estudiantil</div>
+</div>
+
+<!-- VISIBLE PAGE -->
+<header>
+  <div class="header-inner">
+    <span class="school-tag">Escolaris · Ciencias Naturales</span>
+    <h1>Actividad de <span>Investigación</span><br>Reproducción Humana</h1>
+    <div class="header-meta">
+      <span><b>Curso:</b> Ciencias Naturales</span>
+      <span><b>Tipo:</b> Investigación escrita</span>
+      <span><b>Entrega:</b> Descargar y compartir con tu maestra</span>
+    </div>
+  </div>
+</header>
+
+<div class="alert-banner">
+  <span class="pulse-icon">⬇</span>
+  <span>IMPORTANTE: Al terminar, descarga tu actividad en PDF o imagen y compártela con tu maestra.</span>
+  <span class="pulse-icon">⬇</span>
+</div>
+
+<main>
+
+  <div class="instructions-grid">
+    <div class="instr-card">
+      <span class="emoji">🔍</span>
+      <h3>¿Qué haremos?</h3>
+      <p>Investigarás tres temas clave de la reproducción humana y escribirás lo más importante de cada uno.</p>
+    </div>
+    <div class="instr-card yellow">
+      <span class="emoji">✏️</span>
+      <h3>¿Cómo lo haremos?</h3>
+      <p>Investiga cada tema y escribe <strong>con tus propias palabras</strong> directamente en los espacios de esta actividad.</p>
+    </div>
+    <div class="instr-card brick">
+      <span class="emoji">📤</span>
+      <h3>¿Qué debo entregar?</h3>
+      <p>Descarga tu actividad en <strong>PDF o imagen</strong> usando los botones al final y súbela para compartirla con tu maestra.</p>
+    </div>
+  </div>
+
+  <!-- STUDENT INFO -->
+  <div class="student-section">
+    <h2>👤 Información del estudiante</h2>
+    <div class="info-row">
+      <div>
+        <label>Nombre completo</label>
+        <input type="text" id="studentName" placeholder="Escribe tu nombre aquí…" />
+      </div>
+      <div>
+        <label>Fecha</label>
+        <input type="text" id="studentDate" placeholder="dd/mm/aaaa" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TEMA 1 -->
+  <div class="section-label">
+    <div class="section-num">1</div>
+    <h2><em>Espermatogénesis</em></h2>
+  </div>
+  <div class="research-card">
+    <div class="guiding-questions">
+      <p>Preguntas guía para tu investigación:</p>
+      <ul>
+        <li>¿Qué es la espermatogénesis y dónde ocurre?</li>
+        <li>¿Cuáles son las etapas del proceso?</li>
+        <li>¿Cuál es el resultado final de este proceso?</li>
+      </ul>
+    </div>
+    <textarea id="text1"
+      placeholder="Escribe aquí lo más importante sobre la espermatogénesis… (mínimo 5 oraciones con tus propias palabras)"
+      oninput="updateCounter('text1','count1')"></textarea>
+    <div class="char-counter"><span id="count1">0</span> palabras escritas</div>
+  </div>
+
+  <!-- TEMA 2 -->
+  <div class="section-label">
+    <div class="section-num s2">2</div>
+    <h2><em>Ovogénesis</em></h2>
+  </div>
+  <div class="research-card blue">
+    <div class="guiding-questions">
+      <p>Preguntas guía para tu investigación:</p>
+      <ul>
+        <li>¿Qué es la ovogénesis y dónde ocurre?</li>
+        <li>¿En qué se diferencia de la espermatogénesis?</li>
+        <li>¿Qué células se producen al final del proceso?</li>
+      </ul>
+    </div>
+    <textarea id="text2"
+      placeholder="Escribe aquí lo más importante sobre la ovogénesis… (mínimo 5 oraciones con tus propias palabras)"
+      oninput="updateCounter('text2','count2')"></textarea>
+    <div class="char-counter"><span id="count2">0</span> palabras escritas</div>
+  </div>
+
+  <!-- TEMA 3 -->
+  <div class="section-label">
+    <div class="section-num s3">3</div>
+    <h2><em>El Embarazo</em></h2>
+  </div>
+  <div class="research-card brick">
+    <div class="guiding-questions">
+      <p>Preguntas guía para tu investigación:</p>
+      <ul>
+        <li>¿Cómo comienza el embarazo?</li>
+        <li>¿Cuánto tiempo dura y cuáles son sus etapas?</li>
+        <li>¿Qué cambios ocurren en el cuerpo de la madre?</li>
+      </ul>
+    </div>
+    <textarea id="text3"
+      placeholder="Escribe aquí lo más importante sobre el embarazo… (mínimo 5 oraciones con tus propias palabras)"
+      oninput="updateCounter('text3','count3')"></textarea>
+    <div class="char-counter"><span id="count3">0</span> palabras escritas</div>
+  </div>
+
+  <!-- DOWNLOAD ZONE -->
+  <div class="download-zone">
+    <div class="dz-icon">⬇️</div>
+    <h2>¡Descarga y comparte tu actividad!</h2>
+    <p>Cuando hayas terminado, elige el formato de descarga y envíaselo a tu maestra.</p>
+    <div class="warning-box">
+      ⚠️ RECUERDA: Sin descargar y compartir el archivo,<br>tu maestra NO podrá ver tu trabajo.
+    </div>
+    <div class="btn-group">
+      <button class="btn-download btn-pdf" onclick="descargar('pdf')">📄 Descargar PDF</button>
+      <button class="btn-download btn-png" onclick="descargar('png')">🖼 Descargar Imagen</button>
+    </div>
+  </div>
+
+</main>
+
+<footer style="background:var(--dark-blue);color:rgba(255,255,255,.5);text-align:center;padding:18px;font-size:.78rem;">
+  &copy; <span style="color:var(--yellow)">Escolaris</span> · Ciencias Naturales · Material educativo de uso institucional
+</footer>
+
+<script>
+  /* ── BLOCK COPY / PASTE / CUT ── */
+  function showNoCopyMsg() {
+    const msg = document.getElementById('no-copy-msg');
+    msg.style.display = 'block';
+    clearTimeout(msg._timer);
+    msg._timer = setTimeout(() => { msg.style.display = 'none'; }, 2800);
+  }
+  ['copy','paste','cut'].forEach(ev =>
+    document.addEventListener(ev, e => { e.preventDefault(); showNoCopyMsg(); })
+  );
+  document.querySelectorAll('textarea').forEach(ta => {
+    ['paste','copy','cut'].forEach(ev =>
+      ta.addEventListener(ev, e => { e.preventDefault(); showNoCopyMsg(); })
+    );
+    ta.setAttribute('autocomplete','off');
+    ta.setAttribute('spellcheck','true');
+  });
+
+  /* ── WORD COUNTER ── */
+  function updateCounter(tid, cid) {
+    const val = document.getElementById(tid).value.trim();
+    document.getElementById(cid).textContent = val === '' ? 0 : val.split(/\s+/).length;
+  }
+
+  /* ── AUTO DATE ── */
+  window.addEventListener('load', () => {
+    const d = new Date();
+    document.getElementById('studentDate').value =
+      `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  });
+
+  /* ── FILL CAPTURE AREA ── */
+  function fillCapture() {
+    document.getElementById('cap-name').textContent = document.getElementById('studentName').value.trim() || '(Sin nombre)';
+    document.getElementById('cap-date').textContent = document.getElementById('studentDate').value.trim();
+    document.getElementById('cap-t1').textContent   = document.getElementById('text1').value.trim() || '(Sin respuesta)';
+    document.getElementById('cap-t2').textContent   = document.getElementById('text2').value.trim() || '(Sin respuesta)';
+    document.getElementById('cap-t3').textContent   = document.getElementById('text3').value.trim() || '(Sin respuesta)';
+  }
+
+  /* ── DOWNLOAD ── */
+  async function descargar(tipo) {
+    const t1 = document.getElementById('text1').value.trim();
+    const t2 = document.getElementById('text2').value.trim();
+    const t3 = document.getElementById('text3').value.trim();
+
+    if (!t1 && !t2 && !t3) {
+      alert('⚠️ Debes escribir tus respuestas antes de descargar la actividad.');
+      return;
+    }
+
+    fillCapture();
+
+    const overlay  = document.getElementById('loading-overlay');
+    const loadTxt  = document.getElementById('loading-text');
+    const btns     = document.querySelectorAll('.btn-download');
+    const captEl   = document.getElementById('capture-area');
+
+    overlay.classList.add('active');
+    btns.forEach(b => b.disabled = true);
+    loadTxt.textContent = tipo === 'pdf' ? 'Generando PDF…' : 'Generando imagen…';
+
+    captEl.style.display = 'block';
+
+    // Small delay so DOM renders
+    await new Promise(r => setTimeout(r, 150));
+
+    try {
+      const canvas = await html2canvas(captEl, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: 900,
+        windowWidth: 900
+      });
+
+      const studentName = (document.getElementById('studentName').value.trim() || 'Estudiante')
+                          .replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g,'')
+                          .replace(/\s+/g,'_');
+
+      if (tipo === 'png') {
+        const link = document.createElement('a');
+        link.download = `Actividad_CienciasNaturales_${studentName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+      } else {
+        const { jsPDF } = window.jspdf;
+        const pdfW   = 210;            // A4 width mm
+        const pageH  = 297;            // A4 height mm
+        const ratio  = canvas.height / canvas.width;
+        const imgH   = pdfW * ratio;
+
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        if (imgH <= pageH) {
+          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfW, imgH);
+        } else {
+          // Multi-page split
+          const sliceH = Math.floor(canvas.width * (pageH / pdfW));
+          let yOff = 0, page = 0;
+          while (yOff < canvas.height) {
+            const sliceCanvas = document.createElement('canvas');
+            sliceCanvas.width  = canvas.width;
+            sliceCanvas.height = Math.min(sliceH, canvas.height - yOff);
+            sliceCanvas.getContext('2d').drawImage(
+              canvas, 0, yOff, canvas.width, sliceCanvas.height,
+                      0, 0,   canvas.width, sliceCanvas.height
+            );
+            if (page > 0) pdf.addPage();
+            const sliceImgH = sliceCanvas.height / canvas.width * pdfW;
+            pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, 0, pdfW, sliceImgH);
+            yOff += sliceH;
+            page++;
+          }
+        }
+        pdf.save(`Actividad_CienciasNaturales_${studentName}.pdf`);
+      }
+
+    } catch(err) {
+      alert('Ocurrió un error al generar el archivo. Por favor intenta de nuevo.');
+      console.error(err);
+    } finally {
+      captEl.style.display = 'none';
+      overlay.classList.remove('active');
+      btns.forEach(b => b.disabled = false);
+    }
+  }
+</script>
+</body>
+</html>
